@@ -1,9 +1,5 @@
 # Declarative secrets via sops-nix.
 #
-# Decryption identity: each machine uses its own persisted host SSH key
-# (/etc/ssh/ssh_host_ed25519_key) — converted to an age key internally — so no
-# extra per-host key material is needed. Recipients are managed in /.sops.yaml.
-#
 # Edit secrets with your personal age key:
 #   SOPS_AGE_KEY_FILE=~/.secrets/.age/deep.key sops secrets/secrets.yaml
 #
@@ -38,8 +34,8 @@ in {
     defaultSopsFile = ../../../secrets/secrets.yaml;
     defaultSopsFormat = "yaml";
 
-    # Use the machine's host SSH key as the age decryption identity.
-    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    age.sshKeyPaths = [];
+    gnupg.sshKeyPaths = [];
     age.keyFile = lib.mkDefault "/var/lib/sops-nix/key.txt";
 
     secrets = {
