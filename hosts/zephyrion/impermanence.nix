@@ -7,6 +7,8 @@
     inputs.impermanence.nixosModules.impermanence
   ];
 
+  sops.age.keyFile = "/persist/var/lib/sops-nix/key.txt";
+
   boot.initrd.systemd.services.rollbackup = {
     description = "Rollback BTRFS root subvolume to a pristine state";
     requires = ["initrd-root-device.target"];

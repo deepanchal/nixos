@@ -13,6 +13,7 @@
 # so the real key never lands in /persist — only the symlink does.
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
@@ -39,6 +40,7 @@ in {
 
     # Use the machine's host SSH key as the age decryption identity.
     age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    age.keyFile = lib.mkDefault "/var/lib/sops-nix/key.txt";
 
     secrets = {
       ssh_id_ed25519 = homeSecret ".ssh/id_ed25519";
