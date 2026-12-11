@@ -16,7 +16,7 @@
     };
     rtsp.listen = "127.0.0.1:8554";
     ffmpeg.bin = lib.getExe pkgs.ffmpeg;
-    streams.camera = "ffmpeg:device?video=HD USB Camera&video_size=1920x1080&framerate=30#video=h264";
+    streams.camera = "ffmpeg:device?video=HD USB Camera&video_size=1280x720&framerate=60.000240#video=h264#raw=-fps_mode passthrough -g 10";
   };
 in {
   launchd.agents.go2rtc = {
