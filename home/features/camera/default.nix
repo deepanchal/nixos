@@ -4,9 +4,19 @@
   pkgs,
   ...
 }: let
-  settings = (pkgs.formats.yaml {}).generate "go2rtc.yaml" {
+  cameraSource = "ffmpeg:device?video=HD USB Camera&video_size=1280x720&framerate=60.000240#video=h264";
+  defaultRaw = "-fps_mode passthrough -g 10";
+  stateDir = "${config.xdg.stateHome}/camera";
+
+  www = pkgs.runCommand "camera-www" {} ''
+    cp -r --no-preserve=mode ${pkgs.go2rtc.src}/www $out
+    cp ${./index.html} $out/index.html
+  '';
+
+  baseConfig = (pkgs.formats.yaml {}).generate "go2rtc.yaml" {
     api = {
       listen = "127.0.0.1:1984";
+      static_dir = "${www}";
       allow_paths = [
         "/"
         "/api/ws"
@@ -16,13 +26,26 @@
     };
     rtsp.listen = "127.0.0.1:8554";
     ffmpeg.bin = lib.getExe pkgs.ffmpeg;
-    streams.camera = "ffmpeg:device?video=HD USB Camera&video_size=1280x720&framerate=60.000240#video=h264#raw=-fps_mode passthrough -g 10";
+    streams.camera = "${cameraSource}#raw=${defaultRaw}";
+  };
+
+  camctl = pkgs.writeShellApplication {
+    name = "camctl";
+    runtimeInputs = [pkgs.curl pkgs.gawk];
+    text = ''
+      state_dir="${stateDir}"
+      camera_source="${cameraSource}"
+      default_raw="${defaultRaw}"
+      ${builtins.readFile ./camctl.sh}
+    '';
   };
 in {
+  home.packages = [camctl];
+
   launchd.agents.go2rtc = {
     enable = true;
     config = {
-      ProgramArguments = [(lib.getExe pkgs.go2rtc) "-config" "${settings}"];
+      ProgramArguments = [(lib.getExe pkgs.go2rtc) "-config" "${baseConfig}" "-config" "${stateDir}/stream.yaml"];
       RunAtLoad = true;
       KeepAlive = true;
       ThrottleInterval = 30;
