@@ -29,6 +29,11 @@
     streams.camera = "${cameraSource}#raw=${defaultRaw}";
   };
 
+  uvcctl = pkgs.runCommandCC "uvcctl" {} ''
+    mkdir -p $out/bin
+    cc -Wall -Wextra -Werror -O2 -o $out/bin/uvcctl ${./uvcctl.c} -framework IOKit -framework CoreFoundation
+  '';
+
   camctl = pkgs.writeShellApplication {
     name = "camctl";
     runtimeInputs = [pkgs.curl pkgs.gawk];
@@ -36,6 +41,7 @@
       state_dir="${stateDir}"
       camera_source="${cameraSource}"
       default_raw="${defaultRaw}"
+      uvcctl() { ${uvcctl}/bin/uvcctl 32e4:9230 1:2 "$@"; }
       ${builtins.readFile ./camctl.sh}
     '';
   };
@@ -51,6 +57,15 @@ in {
       ThrottleInterval = 30;
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/go2rtc.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/go2rtc.log";
+    };
+  };
+
+  launchd.agents.camera-controls = {
+    enable = true;
+    config = {
+      ProgramArguments = [(lib.getExe camctl) "apply"];
+      RunAtLoad = true;
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/camera-controls.log";
     };
   };
 }
