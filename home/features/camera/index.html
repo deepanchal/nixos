@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#000">
+  <title>Desk Camera</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; font: 14px system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; }
+    video-stream { position: absolute; inset: 0; transform-origin: 0 0; }
+    video-stream video { pointer-events: none; }
+    #bar {
+      position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      display: flex; gap: 4px; padding: 6px; border-radius: 14px;
+      background: rgba(20, 20, 20, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      transition: opacity .3s;
+    }
+    #bar.hidden { opacity: 0; pointer-events: none; }
+    button {
+      min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 10px;
+      background: transparent; color: #eee; font: inherit; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    button:hover { background: rgba(255, 255, 255, .12); }
+    button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #level { min-width: 52px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar">
+  <button id="out" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M21 21l-5-5"/></svg></button>
+  <button id="level" title="Reset view">1.0×</button>
+  <button id="in" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M21 21l-5-5"/></svg></button>
+  <button id="snap" title="Save snapshot"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button id="full" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<script type="module" src="./video-stream.js"></script>
+<script type="module">
+  const stage = document.getElementById('stage');
+  const bar = document.getElementById('bar');
+  const level = document.getElementById('level');
+
+  const video = document.createElement('video-stream');
+  video.mode = 'webrtc,mse,hls,mjpeg';
+  video.src = new URL('api/ws?src=camera', location.href);
+  stage.appendChild(video);
+
+  let scale = 1, tx = 0, ty = 0;
+
+  function apply() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    tx = Math.min(0, Math.max(w - w * scale, tx));
+    ty = Math.min(0, Math.max(h - h * scale, ty));
+    video.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    level.textContent = scale.toFixed(1) + '×';
+  }
+
+  function zoomAt(next, cx, cy) {
+    next = Math.min(8, Math.max(1, next));
+    tx = cx - (cx - tx) * next / scale;
+    ty = cy - (cy - ty) * next / scale;
+    scale = next;
+    apply();
+  }
+
+  const center = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+  document.getElementById('in').onclick = () => zoomAt(scale * 1.5, ...center());
+  document.getElementById('out').onclick = () => zoomAt(scale / 1.5, ...center());
+  level.onclick = () => { scale = 1; tx = ty = 0; apply(); };
+
+  document.getElementById('full').onclick = () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen();
+    else video.querySelector('video')?.webkitEnterFullscreen?.();
+  };
+
+  document.getElementById('snap').onclick = async () => {
+    const res = await fetch('api/frame.jpeg?src=camera');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `camera-${new Date().toISOString().replace(/[:.]/g, '-')}.jpg`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomAt(scale * Math.exp(-e.deltaY / 300), e.clientX, e.clientY);
+  }, {passive: false});
+
+  stage.addEventListener('dblclick', e => zoomAt(scale > 1 ? 1 : 2.5, e.clientX, e.clientY));
+
+  const pointers = new Map();
+  let pinch = null;
+
+  stage.addEventListener('pointerdown', e => {
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 2) {
+      const [[ax, ay], [bx, by]] = pointers.values();
+      pinch = {dist: Math.hypot(ax - bx, ay - by), scale};
+    }
+  });
+
+  stage.addEventListener('pointermove', e => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 1) {
+      tx += e.clientX - prev[0];
+      ty += e.clientY - prev[1];
+      apply();
+    } else if (pinch) {
+      const [[ax, ay], [bx, by]] = pointers.values();
+      zoomAt(pinch.scale * Math.hypot(ax - bx, ay - by) / pinch.dist, (ax + bx) / 2, (ay + by) / 2);
+    }
+  });
+
+  const release = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+  };
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+
+  let idle;
+  const wake = () => {
+    bar.classList.remove('hidden');
+    clearTimeout(idle);
+    idle = setTimeout(() => bar.classList.add('hidden'), 3000);
+  };
+  ['pointermove', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, wake));
+  addEventListener('resize', apply);
+  wake();
+</script>
+</body>
+</html>
