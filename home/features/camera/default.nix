@@ -9,16 +9,15 @@
   stateDir = "${config.xdg.stateHome}/camera";
 
   www = pkgs.runCommand "camera-www" {} ''
-    cp -r --no-preserve=mode ${pkgs.go2rtc.src}/www $out
+    mkdir $out
     cp ${./index.html} $out/index.html
+    cp ${pkgs.go2rtc.src}/www/{video-stream,video-rtc}.js $out/
   '';
 
   baseConfig = (pkgs.formats.yaml {}).generate "go2rtc.yaml" {
     api = {
       listen = "127.0.0.1:1984";
-      static_dir = "${www}";
       allow_paths = [
-        "/"
         "/api/ws"
         "/api/webrtc"
         "/api/frame.jpeg"
@@ -45,6 +44,7 @@
       ${builtins.readFile ./camctl.sh}
     '';
   };
+  control = pkgs.writers.writePython3 "camera-control" {flakeIgnore = ["E501"];} (builtins.readFile ./control.py);
 in {
   home.packages = [camctl];
 
@@ -57,6 +57,17 @@ in {
       ThrottleInterval = 30;
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/go2rtc.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/go2rtc.log";
+    };
+  };
+
+  launchd.agents.camera-control-server = {
+    enable = true;
+    config = {
+      ProgramArguments = ["${control}" (lib.getExe camctl) "${www}"];
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 30;
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/camera-control.log";
     };
   };
 

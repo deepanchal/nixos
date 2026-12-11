@@ -14,6 +14,7 @@ usage() {
   cat <<EOF
 usage: camctl <command>
   status                    show view settings and camera hardware controls
+  json                      the same as JSON
   rotate DEGREES            any angle clockwise, e.g. 180 or -2.5 to level a tilt
   flip on|off               mirror horizontally
   zoom FACTOR [X Y]         crop zoom 1-8, X/Y pan position 0-1 (0.5 = center)
@@ -101,6 +102,11 @@ case "${1:-status}" in
   status)
     echo "rotate=$rotate flip=$flip zoom=$zoom x=$x y=$y"
     uvcctl list ;;
+  json)
+    uvcctl list | awk -v rotate="$rotate" -v flip="$flip" -v zoom="$zoom" -v x="$x" -v y="$y" '
+      BEGIN { printf "{\"view\":{\"rotate\":%s,\"flip\":\"%s\",\"zoom\":%s,\"x\":%s,\"y\":%s},\"hardware\":{", rotate, flip, zoom, x, y }
+      { gsub(/[(),]/, ""); printf "%s\"%s\":{\"value\":%s,\"min\":%s,\"max\":%s,\"default\":%s}", (NR > 1 ? "," : ""), $1, $2, $4, $6, $8 }
+      END { print "}}" }' ;;
   rotate)
     require_range rotate "${2:-}" -360 360
     rotate=$2 && save_view ;;
