@@ -34,6 +34,30 @@
     maxCacheTtl = 604800;
   };
 
+  services.colima = {
+    enable = true;
+    profiles.default = {
+      isActive = true;
+      isService = true;
+      settings = {
+        runtime = "docker";
+        arch = "aarch64";
+        vmType = "vz";
+        cpu = 4;
+        memory = 6;
+        disk = 100;
+        mounts = [];
+        network = {
+          mode = "shared";
+          dnsHosts."host.docker.internal" = "host.lima.internal";
+        };
+      };
+    };
+  };
+
+  home.file.".docker/cli-plugins/docker-compose".source = "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
+  home.file.".docker/cli-plugins/docker-buildx".source = "${pkgs.docker-buildx}/libexec/docker/cli-plugins/docker-buildx";
+
   home.file.keybase.source = config.lib.file.mkOutOfStoreSymlink "/Volumes/Keybase (deep)";
 
   home.packages = [
@@ -46,6 +70,7 @@
     pkgs.entr
     pkgs.httpie
     pkgs.kubectl
+    pkgs.docker-client
     pkgs.bitwarden-cli
     pkgs.namespace-cli
     pkgs.mender-cli
