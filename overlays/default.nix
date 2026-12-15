@@ -11,21 +11,31 @@
     # ...
     # });
     t3code =
-      if prev.lib.versionOlder prev.t3code.version "0.1.13"
+      if prev.lib.versionOlder prev.t3code.version "0.1.16"
       then let
-        t3code-unwrapped = prev.t3code.unwrapped.overrideAttrs (finalAttrs: _: {
-          version = "0.1.13";
+        pnpm =
+          (prev.pnpm_12.override {
+            version = "12.26.0";
+            srcHash = "sha256-2tfLwn9otsByuIEozksOVV9f7jcPhIkVveMd6CfkQdc=";
+            cargoHash = "sha256-VIwECY9es+86zTHN6nI+E8AakBn+1aB1+U0jbcV2H88=";
+            cargoPatches = [];
+          }).overrideAttrs (oldAttrs: {
+            buildInputs = oldAttrs.buildInputs ++ [prev.zstd];
+          });
+        t3code-unwrapped = (prev.t3code.unwrapped.override {pnpm_12 = pnpm;}).overrideAttrs (finalAttrs: _: {
+          version = "0.1.16";
           src = prev.fetchFromGitHub {
             owner = "pingdotgg";
             repo = "t3code";
             tag = "v${finalAttrs.version}";
-            hash = "sha256-Frk9YQmkR5MrIo0+eMmYqFkit/Y2tf3JkOXy1c6srbs=";
+            hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
           };
+          postPatch = "";
           pnpmDeps = prev.fetchPnpmDeps {
             inherit (finalAttrs) pname version src pnpmWorkspaces;
-            pnpm = prev.pnpm_12;
+            inherit pnpm;
             fetcherVersion = 5;
-            hash = "sha256-5ncmrXOIU3sxrB6XaauC/6PPL4YyHaUO62ST1y1O2B8=";
+            hash = "sha256-knQiHSpNtu9qI3Ac52SGrejLsU7AXlQuZpyKH/a18Yg=";
           };
         });
         t3code-resource-monitor = prev.t3code.resourceMonitor.overrideAttrs (finalAttrs: oldAttrs: {
