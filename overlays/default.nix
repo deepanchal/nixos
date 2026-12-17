@@ -59,6 +59,21 @@
       in
         prev.t3code.override {inherit t3code-unwrapped t3code-resource-monitor;}
       else prev.t3code;
+    codex =
+      if prev.lib.versionOlder prev.codex.version "0.178.0"
+      then
+        prev.codex.overrideAttrs (finalAttrs: _: {
+          version = "0.178.0";
+          buildCommit = "1009efd55b938f3e7c7e04d2ca19e4e54b2d389d";
+          src = prev.fetchFromGitHub {
+            owner = "openai";
+            repo = "codex";
+            rev = finalAttrs.buildCommit;
+            hash = "sha256-ls/Hb3jtxm2XpWPpIh3cDmAgs0PDv65oMxF1vXmSkLQ=";
+          };
+          cargoHash = "sha256-X6rgy9ZvkJ4GN/eRWI27JNqSjzdhFUaQMR9JqZCuKIU=";
+        })
+      else prev.codex;
     tenere = prev.tenere.overrideAttrs (oldAttrs: {
       nativeBuildInputs = (oldAttrs.nativeBuildInputs or []) ++ [prev.pkg-config];
       buildInputs = (oldAttrs.buildInputs or []) ++ [prev.oniguruma];
