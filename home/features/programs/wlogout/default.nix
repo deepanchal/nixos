@@ -7,12 +7,12 @@
 }: let
   colors = config.colorScheme.palette;
   bgImageSection = name:
-  # css
-  ''
-    #${name} {
-      background-image: url("${pkgs.wlogout}/share/wlogout/assets/${name}.svg");
-    }
-  '';
+    # css
+    ''
+      #${name} {
+        background-image: url("${pkgs.wlogout}/share/wlogout/assets/${name}.svg");
+      }
+    '';
 in {
   programs.wlogout = {
     enable = true;
