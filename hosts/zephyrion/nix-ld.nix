@@ -45,7 +45,6 @@
     libuuid
     libxkbcommon
     libxml2
-    libz
     mesa
     nspr
     nss
@@ -72,7 +71,6 @@
         glib
         libpulseaudio
         openssl
-        libz
         libGL
       ]
     );
