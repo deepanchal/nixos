@@ -18,6 +18,7 @@
             version = "12.26.0";
             srcHash = "sha256-2tfLwn9otsByuIEozksOVV9f7jcPhIkVveMd6CfkQdc=";
             cargoHash = "sha256-VIwECY9es+86zTHN6nI+E8AakBn+1aB1+U0jbcV2H88=";
+            patches = [];
             cargoPatches = [];
           }).overrideAttrs (oldAttrs: {
             buildInputs = oldAttrs.buildInputs ++ [prev.zstd];
@@ -58,14 +59,6 @@
       in
         prev.t3code.override {inherit t3code-unwrapped t3code-resource-monitor;}
       else prev.t3code;
-    atuin = prev.atuin.overrideAttrs (oldAttrs: {
-      checkFlags =
-        oldAttrs.checkFlags
-        ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [
-          "--skip=a_diverged_copy_resumes_only_as_chosen::agent_4_Agent__Pi"
-          "--skip=a_session_gone_on_with_elsewhere_catches_up_where_it_came_from::agent_3_Agent__Pi"
-        ];
-    });
     tenere = prev.tenere.overrideAttrs (oldAttrs: {
       nativeBuildInputs = (oldAttrs.nativeBuildInputs or []) ++ [prev.pkg-config];
       buildInputs = (oldAttrs.buildInputs or []) ++ [prev.oniguruma];

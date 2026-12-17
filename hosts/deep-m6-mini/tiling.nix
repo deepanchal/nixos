@@ -20,10 +20,14 @@
     };
     patches = [./rift-dwindle.patch];
     checkFlags = [
-      "--skip=actor::reactor::tests::"
-      "--skip=actor::input::tests::active_mode_replacement_unbinds_default_keys_and_mode_switches_are_immediate"
-      "--skip=actor::input::tests::overview_consumes_scroll_and_routes_point_deltas"
-      "--skip=actor::input::tests::normal_command_after_binding_mode_transition_still_runs"
+      "--skip"
+      "actor::reactor::tests::"
+      "--skip"
+      "actor::input::tests::active_mode_replacement_unbinds_default_keys_and_mode_switches_are_immediate"
+      "--skip"
+      "actor::input::tests::overview_consumes_scroll_and_routes_point_deltas"
+      "--skip"
+      "actor::input::tests::normal_command_after_binding_mode_transition_still_runs"
     ];
     postPatch = ''
       substituteInPlace src/actor/input.rs \
