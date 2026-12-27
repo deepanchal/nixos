@@ -108,6 +108,7 @@
     pkgs.namespace-devbox # See: pkgs/namespace-devbox/default.nix
     pkgs.claude-squad
     pkgs.slack-cli # See: pkgs/slack-cli/default.nix
+    pkgs.grok-bot # See: pkgs/grok-bot/default.nix
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
