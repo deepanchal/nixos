@@ -20,4 +20,5 @@
   aml-flash-tool = pkgs.callPackage ./aml-flash-tool {};
   claude-squad = pkgs.callPackage ./claude-squad {};
   whatsapp-mcp = pkgs.callPackage ./whatsapp-mcp {};
+  grok-bot = pkgs.callPackage ./grok-bot {};
 }
