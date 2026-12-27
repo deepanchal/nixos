@@ -131,6 +131,7 @@
         ".dartServer" # dart language server
         ".vscode"
         ".cursor"
+        ".grokbot"
         ".claude" # for claude code
         ".t3"
         ".claude-squad"
@@ -161,6 +162,7 @@
         ".config/mozilla" # firefox
         ".config/t3code-v2"
         ".config/Cursor"
+        ".config/Grok Bot"
         ".config/Code"
         ".config/clipse" # preserve clipse history & tmp_files which contains images
         ".config/discord"
