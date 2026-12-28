@@ -3,6 +3,7 @@
   asusctl = "${pkgs.asusctl}/bin/asusctl";
   rog-control-center = "${pkgs.asusctl}/bin/rog-control-center";
   thunar = "thunar";
+  slack = "${pkgs.slack}/bin/slack";
   playerctl = "${pkgs.playerctl}/bin/playerctl";
 in {
   # https://wiki.hypr.land/Configuring/Basics/Binds/
@@ -166,7 +167,7 @@ in {
       hl.bind("F", launch("firefox"))
       hl.bind("G", launch("google-chrome-stable"))
       hl.bind("B", launch("brave"))
-      hl.bind("S", launch("slack"))
+      hl.bind("S", launch("${slack}"))
       hl.bind("D", launch("${thunar}"))
       hl.bind("escape", hl.dsp.submap("reset"))
       hl.bind("catchall", hl.dsp.submap("reset"))

@@ -211,7 +211,7 @@ in {
           f = "exec firefox, ${resetMode}";
           g = "exec google-chrome-stable, ${resetMode}";
           b = "exec brave, ${resetMode}";
-          s = "exec slack, ${resetMode}";
+          s = "exec ${lib.getExe pkgs.slack}, ${resetMode}";
           d = "exec thunar, ${resetMode}";
           Escape = resetMode;
           Return = resetMode;
