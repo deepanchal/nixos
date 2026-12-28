@@ -77,7 +77,10 @@ _: {
             command = "delta --dark --paging=never --tabs 2";
           }
         ];
-        branchLogCmd = "git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium --oneline {{branchName}} --";
+        branchLogs = [
+          {customLogCommand = "git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium --oneline {{branchName}} --";}
+          {}
+        ];
         overrideGpg = true;
       };
     };

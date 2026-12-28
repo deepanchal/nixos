@@ -74,6 +74,19 @@
           cargoHash = "sha256-X6rgy9ZvkJ4GN/eRWI27JNqSjzdhFUaQMR9JqZCuKIU=";
         })
       else prev.codex;
+    lazygit =
+      if prev.lib.versionOlder prev.lazygit.version "0.69.0"
+      then
+        prev.lazygit.overrideAttrs (finalAttrs: _: {
+          version = "0.69.0";
+          src = prev.fetchFromGitHub {
+            owner = "jesseduffield";
+            repo = "lazygit";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-/Q3rI0vrPCjG4s8tEGkwrOjGQ/816LqpPdVGRKhTEV8=";
+          };
+        })
+      else prev.lazygit;
     swayfx-unwrapped = prev.swayfx-unwrapped.overrideAttrs (oldAttrs: {
       patches =
         oldAttrs.patches
