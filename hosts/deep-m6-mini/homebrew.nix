@@ -23,6 +23,7 @@
     casks = [
       "android-studio"
       "brave-browser"
+      "grok-bot"
       "keybase"
       "localsend"
       "raspberry-pi-imager"
