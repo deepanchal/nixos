@@ -122,7 +122,7 @@ def run_job(job):
                 "--add-dir",
                 *map(str, READ_DIRS),
             ],
-            input=f"Asker (unverified, via Grok): {job['asker']}\n\nQuestion: {job['question']}",
+            input=f"{job['question']}\n\nAsked via Grok by {job['asker']} (unverified)",
             capture_output=True,
             text=True,
             cwd=WORKDIR,
