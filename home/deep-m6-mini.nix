@@ -8,6 +8,7 @@
     ./features/ai
     ./features/ai/mcp-hub.nix
     ./features/ai/t3code-server.nix
+    ./features/ai/virtual-deep-bridge
     ./features/ai/whatsapp-bridge.nix
     ./features/camera
     ./features/sync
