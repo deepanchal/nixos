@@ -7,7 +7,7 @@
 
   bridge = pkgs.writeShellApplication {
     name = "virtual-deep-bridge";
-    runtimeInputs = [pkgs.python3];
+    runtimeInputs = [pkgs.python3 pkgs.nodejs];
     text = ''
       export PATH="$PATH:${home}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin"
       umask 077

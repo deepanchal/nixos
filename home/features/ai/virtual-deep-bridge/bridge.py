@@ -11,7 +11,9 @@ from pathlib import Path
 HOME = Path.home()
 TOKEN = (HOME / ".config/virtual-deep/token").read_text().strip()
 STATE = HOME / ".local/state/virtual-deep"
-WORKDIR = HOME / "projects/work/illumibot"
+WORKDIR = HOME / ".local/share/virtual-deep/grok"
+READ_DIRS = [HOME / "projects/work", HOME / ".claude"]
+T3_IMPORT = HOME / ".claude/skills/t3-import/scripts/t3-import.mjs"
 PORT = int(os.environ.get("VIRTUAL_DEEP_PORT", "8795"))
 WAIT_SECONDS = 50
 JOB_TIMEOUT_SECONDS = 900
@@ -91,6 +93,7 @@ TOOLS = [
 
 jobs = {}
 jobs_lock = threading.Lock()
+import_lock = threading.Lock()
 
 
 def log(entry):
@@ -116,6 +119,8 @@ def run_job(job):
                 MCP_CONFIG,
                 "--append-system-prompt",
                 SYSTEM_PROMPT,
+                "--add-dir",
+                *map(str, READ_DIRS),
             ],
             input=f"Asker (unverified, via Grok): {job['asker']}\n\nQuestion: {job['question']}",
             capture_output=True,
@@ -141,6 +146,14 @@ def run_job(job):
         }
     )
     job["done"].set()
+    import_to_t3()
+
+
+def import_to_t3():
+    with import_lock:
+        result = subprocess.run(["node", str(T3_IMPORT), str(WORKDIR)], capture_output=True, text=True, timeout=120)
+    if result.returncode != 0:
+        log({"t3_import_error": (result.stderr or result.stdout).strip()[-500:]})
 
 
 def start_job(question, asker):
